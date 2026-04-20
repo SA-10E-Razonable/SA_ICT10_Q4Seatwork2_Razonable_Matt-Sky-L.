@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- This title appears on the browser tab and helps identify the webpage -->
+<title>Grade 10 Classmates System</title>
+
+<!-- PyScript allows Python code to run directly inside this HTML file -->
+<link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+<style>
+
+/* The body section removes default spacing and applies the background image */
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+
+    /* The background image is used to make the interface more visually appealing */
+    background: url("background.png");
+    background-size: cover;
+}
+
+/* This container holds both the left and right sections side-by-side */
+.container{
+    display:flex; /* Flexbox allows horizontal layout */
+    height:100vh; /* Ensures the layout fills the entire screen height */
+}
+
+/* LEFT SIDE: contains the title and the displayed classmate list */
+.left{
+    width:50%; /* Occupies half of the screen */
+    padding:40px;
+    color:white;
+}
+
+/* Styling for the title section (text + icon aligned together) */
+.title{
+    display:flex;
+    align-items:center;
+    color:#39ff14;
+    font-size:42px;
+    font-weight:bold;
+}
+
+/* Controls the size and spacing of the icon next to the title */
+.title img{
+    width:120px;
+    margin-right:15px;
+}
+
+/* This box is where the list of classmates will be displayed */
+.list-box{
+    margin-top:30px;
+
+    /* Green border is used to match the theme of the interface */
+    border:2px solid #39ff14;
+
+    padding:25px;
+    height:65%;
+
+    /* Allows scrolling if the list becomes too long */
+    overflow:auto;
+
+    border-radius:10px;
+
+    /* Solid dark green background for better readability */
+    background: #071c10;
+}
+
+/* RIGHT SIDE: contains the input form for adding classmates */
+.right{
+    width:50%;
+
+    /* Flexbox is used to center the form both vertically and horizontally */
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    /* This creates a grid pattern background for visual design */
+    background-color:#012d1a;
+    background-image:
+        linear-gradient(#00ff66 1px, transparent 1px),
+        linear-gradient(90deg, #00ff66 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* This is the container for all input fields and buttons */
+.form-box{
+    background:#014d2a;
+
+    /* Increased padding makes the box larger and more balanced */
+    padding:70px 60px;
+
+    border-radius:35px;
+    text-align:center;
+    width:400px;
+}
+
+/* Input fields for name, section, and subject */
+input{
+    display:block; /* Ensures inputs are stacked vertically */
+
+    margin:25px auto;
+    padding:18px;
+
+    width:320px;
+
+    border-radius:35px;
+
+    /* Outlined style instead of filled inputs */
+    border:2px solid #b7ffda;
+
+    background:transparent;
+    color:white;
+
+    text-align:center;
+    font-weight:bold;
+    font-size:16px;
+}
+
+/* Styling for placeholder text inside inputs */
+input::placeholder{
+    color:#d0ffe8;
+}
+
+/* Container for the buttons */
+.buttons{
+    margin-top:30px;
+}
+
+/* General button styling */
+button{
+    padding:18px 35px;
+    border-radius:40px;
+
+    border:none;
+    margin:12px;
+
+    cursor:pointer;
+    font-weight:bold;
+    font-size:15px;
+
+    background:#e6e6e6;
+
+    /* Shadow effect gives a slight 3D pressed look */
+    box-shadow: 0 5px 0 #999;
+
+    transition:0.2s;
+}
+
+/* Slight enlargement when hovering over a button */
+button:hover{
+    transform:scale(1.05);
+}
+
+/* Pressed effect when the button is clicked */
+button:active{
+    box-shadow: 0 2px 0 #666;
+    transform:translateY(3px);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE: Displays title and classmate list -->
+    <div class="left">
+
+        <!-- Title section with icon and text -->
+        <div class="title">
+            <img src="Icon.png">
+
+            <!-- Line break is used to split the title into two lines -->
+            <div>Grade 10<br>Classmates System</div>
+        </div>
+
+        <!-- This section displays the list of classmates -->
+        <div class="list-box">
+            <h2>Classmate List:</h2>
+
+            <!-- This div starts empty and will be filled using Python -->
+            <div id="output"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: Input form -->
+    <div class="right">
+        <div class="form-box">
+
+            <!-- Input fields for user to enter data -->
+            <input id="name" placeholder="NAME">
+            <input id="section" placeholder="SECTION">
+            <input id="subject" placeholder="SUBJECT">
+
+            <!-- Buttons for interaction -->
+            <div class="buttons">
+                <button id="addBtn">Add to List</button>
+                <button id="showBtn">Show List</button>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- PYTHON SECTION: Handles the logic and functionality -->
+<py-script>
+from pyscript import document, when
+
+# This class represents a single classmate
+# It stores the name, section, and favorite subject
+class Classmate:
+    def __init__(self, name, section, favorite_subject):
+        self.name = name
+        self.section = section
+        self.favorite_subject = favorite_subject
+
+    # This method returns a formatted sentence introducing the classmate
+    def introduce(self):
+        return f"Hi! I'm {self.name} from {self.section}. My favorite subject is {self.favorite_subject}."
+
+# This list will store all Classmate objects
+classmates = []
+
+# This function runs when the "Add to List" button is clicked
+@when("click", "#addBtn")
+def add_classmate(event):
+
+    # Retrieve values entered by the user
+    name = document.getElementById("name").value
+    section = document.getElementById("section").value
+    subject = document.getElementById("subject").value
+
+    # Only proceed if all fields contain values
+    if name and section and subject:
+
+        # Create a new Classmate object and store it in the list
+        classmates.append(Classmate(name, section, subject))
+
+        # Clear the input fields after adding the data
+        document.getElementById("name").value = ""
+        document.getElementById("section").value = ""
+        document.getElementById("subject").value = ""
+
+# This function runs when the "Show List" button is clicked
+@when("click", "#showBtn")
+def show_list(event):
+
+    # Access the output div where the list will be displayed
+    output_div = document.getElementById("output")
+
+    # Clear previous content to prevent duplication
+    output_div.innerHTML = ""
+
+    # Loop through each stored classmate
+    for c in classmates:
+
+        # Display each classmate's introduction in paragraph form
+        output_div.innerHTML += f"<p>{c.introduce()}</p>"
+</py-script>
+
+</body>
+</html>
