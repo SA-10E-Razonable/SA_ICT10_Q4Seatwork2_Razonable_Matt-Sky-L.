@@ -225,8 +225,17 @@ class Classmate:
     def introduce(self):
         return f"Hi! I'm {self.name} from {self.section}. My favorite subject is {self.favorite_subject}."
 
-# This list will store all Classmate objects
-classmates = []
+
+# This list is used to store all Classmate objects.
+# Instead of starting empty, it is pre-filled with sample data
+# Demonstrates object creation as required by the task.
+classmates = [
+    Classmate("Joshua", "10-Emerald", "English"),
+    Classmate("Wilwen", "10-Ruby", "Math"),
+    Classmate("Opdesh", "10-Sapphire", "ICT"),
+    Classmate("Matt Sky", "10-Amethyst", "Science"),
+    Classmate("Lewis", "10-Luna", "Social Studies")
+]
 
 # This function runs when the "Add to List" button is clicked
 @when("click", "#addBtn")
